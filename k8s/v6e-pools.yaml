@@ -1,0 +1,160 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vllm-wan22-720p-16-9
+  labels:
+    app: vllm-wan22
+    resolution-pool: 720p-16-9
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: vllm-wan22
+      resolution-pool: 720p-16-9
+  template:
+    metadata:
+      labels:
+        app: vllm-wan22
+        resolution-pool: 720p-16-9
+    spec:
+      terminationGracePeriodSeconds: 30
+      nodeSelector:
+        cloud.google.com/gke-tpu-accelerator: tpu-v6e-slice
+        cloud.google.com/gke-tpu-topology: 2x4
+        cloud.google.com/gke-spot: "true"
+        resolution-pool: 720p-16-9
+      containers:
+        - name: vllm-omni
+          image: us-docker.pkg.dev/ml-oss-artifacts-published/torch-tpu-public-release-container/torch-tpu:latest
+          args:
+            - "python3 -m vllm_omni.entrypoints.openai.api_server --model Wan-AI/Wan2.2-T2V-14B-Diffusers --tensor-parallel-size 8 --enable-vae-slicing --enable-vae-tiling --port 8000"
+          env:
+            - name: TORCH_TPU_TIER3_COMPILATION_CACHE_ROOT
+              value: "gs://REPLACE_WITH_XLA_CACHE_BUCKET/xla-cache/720p-16-9"
+            - name: XLA_PERSISTENT_CACHE_ENABLE
+              value: "1"
+            - name: VLLM_OMNI_ENABLE_VAE_SLICING
+              value: "1"
+          ports:
+            - containerPort: 8000
+          resources:
+            limits:
+              google.com/tpu: 8
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sh", "-c", "sleep 15"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vllm-wan22-720p-16-9
+spec:
+  selector:
+    app: vllm-wan22
+    resolution-pool: 720p-16-9
+  ports:
+    - port: 8000
+      targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vllm-wan22-720p-9-16
+  labels:
+    app: vllm-wan22
+    resolution-pool: 720p-9-16
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: vllm-wan22
+      resolution-pool: 720p-9-16
+  template:
+    metadata:
+      labels:
+        app: vllm-wan22
+        resolution-pool: 720p-9-16
+    spec:
+      terminationGracePeriodSeconds: 30
+      nodeSelector:
+        cloud.google.com/gke-tpu-accelerator: tpu-v6e-slice
+        cloud.google.com/gke-tpu-topology: 2x4
+        cloud.google.com/gke-spot: "true"
+        resolution-pool: 720p-9-16
+      containers:
+        - name: vllm-omni
+          image: us-docker.pkg.dev/ml-oss-artifacts-published/torch-tpu-public-release-container/torch-tpu:latest
+          env:
+            - name: TORCH_TPU_TIER3_COMPILATION_CACHE_ROOT
+              value: "gs://REPLACE_WITH_XLA_CACHE_BUCKET/xla-cache/720p-9-16"
+            - name: XLA_PERSISTENT_CACHE_ENABLE
+              value: "1"
+          ports:
+            - containerPort: 8000
+          resources:
+            limits:
+              google.com/tpu: 8
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vllm-wan22-720p-9-16
+spec:
+  selector:
+    app: vllm-wan22
+    resolution-pool: 720p-9-16
+  ports:
+    - port: 8000
+      targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vllm-wan22-480p
+  labels:
+    app: vllm-wan22
+    resolution-pool: 480p
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: vllm-wan22
+      resolution-pool: 480p
+  template:
+    metadata:
+      labels:
+        app: vllm-wan22
+        resolution-pool: 480p
+    spec:
+      terminationGracePeriodSeconds: 30
+      nodeSelector:
+        cloud.google.com/gke-tpu-accelerator: tpu-v6e-slice
+        cloud.google.com/gke-tpu-topology: 2x4
+        cloud.google.com/gke-spot: "true"
+        resolution-pool: 480p
+      containers:
+        - name: vllm-omni
+          image: us-docker.pkg.dev/ml-oss-artifacts-published/torch-tpu-public-release-container/torch-tpu:latest
+          env:
+            - name: TORCH_TPU_TIER3_COMPILATION_CACHE_ROOT
+              value: "gs://REPLACE_WITH_XLA_CACHE_BUCKET/xla-cache/480p"
+            - name: XLA_PERSISTENT_CACHE_ENABLE
+              value: "1"
+          ports:
+            - containerPort: 8000
+          resources:
+            limits:
+              google.com/tpu: 8
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vllm-wan22-480p
+spec:
+  selector:
+    app: vllm-wan22
+    resolution-pool: 480p
+  ports:
+    - port: 8000
+      targetPort: 8000
